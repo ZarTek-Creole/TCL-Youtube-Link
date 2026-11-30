@@ -74,6 +74,7 @@ namespace eval ::YouTubeLink {
     set Annonce(Null_Resultat)  "\002\00305Aucun Resultat trouvé.\003"
     set Annonce(Split_Char)     " \00304|\003 "
     set Annonce(Max_Links)      2
+    set Annonce(Max_Bytes)      400
     set Format(Date)            "%d/%m/%Y"
     set Format(Date_locale)     "fr"
     set Channels(Allow)         "*"
@@ -226,6 +227,7 @@ proc ::YouTubeLink::LoadConfig { } {
         API(Timeout) API Timeout 1 120
         API(Max_Resultats) API Max_Resultats 1 50
         Annonce(Max_Links) Annonce Max_Links 1 10
+        Annonce(Max_Bytes) Annonce Max_Bytes 100 400
         Throttled(User) Throttled User 0 86400
         Throttled(Channel) Throttled Channel 0 86400
         Throttled(Link) Throttled Link 0 86400
@@ -243,6 +245,20 @@ proc ::YouTubeLink::LoadConfig { } {
         }
     }
     return 1
+}
+
+proc ::YouTubeLink::renderTemplate {template values maxBytes} {
+    set rendered ${template}
+    foreach token {MUSIC_TITLE MUSIC_CHANNEL MUSIC_DURATION MUSIC_PUBLISH MUSIC_VIEWED ITEM_NUM ITEM_TITLE ITEM_LINK} {
+        set value ""
+        if {[dict exists ${values} ${token}]} { set value [dict get ${values} ${token}] }
+        regsub -all {[^\x09\x20-\x7e\x80-\xff]} ${value} {} value
+        set rendered [string map [list "\${${token}}" ${value}] ${rendered}]
+    }
+    while {[string bytelength ${rendered}] > ${maxBytes} && [string length ${rendered}] > 0} {
+        set rendered [string range ${rendered} 0 end-1]
+    }
+    return ${rendered}
 }
 
 proc ::YouTubeLink::video::value {item path default} {
@@ -444,6 +460,11 @@ proc ::YouTubeLink::IRC:Search { nick uhost hand chan text } {
     set ITEM_NUM                0
     set LOOP_NUM                0
     set SEARCH_IDS              {}
+    set output                  ""
+    set MUSIC_DURATION          "N/A"
+    set MUSIC_PUBLISH            "N/A"
+    set MUSIC_CHANNEL            "N/A"
+    set MUSIC_VIEWED             "0"
     if { ${ITEMS_DATA_LENGTH} == 0 } {
         puthelp "PRIVMSG ${chan} :${::YouTubeLink::Annonce(Prefix)} ${Annonce(Null_Resultat)}"
         return
@@ -485,7 +506,7 @@ proc ::YouTubeLink::IRC:Search { nick uhost hand chan text } {
             set MUSIC_VIEWED    [::YouTubeLink::add_thousand_separators [dict get ${VIDEO} views] .]
         }
 
-        append output           [subst ${::YouTubeLink::Annonce(Message_Search)}] ${::YouTubeLink::Annonce(Split_Char)}
+        append output           [::YouTubeLink::renderTemplate ${::YouTubeLink::Annonce(Message_Search)} [dict create ITEM_NUM ${ITEM_NUM} ITEM_TITLE ${ITEM_TITLE} ITEM_LINK ${ITEM_LINK} MUSIC_DURATION ${MUSIC_DURATION} MUSIC_PUBLISH ${MUSIC_PUBLISH} MUSIC_CHANNEL ${MUSIC_CHANNEL} MUSIC_VIEWED ${MUSIC_VIEWED}] ${::YouTubeLink::Annonce(Max_Bytes)}] ${::YouTubeLink::Annonce(Split_Char)}
         if { ${LOOP_NUM} == ${Annonce(Max_Links)} } {
             set LOOP_NUM        0
             puthelp "PRIVMSG ${chan} :${::YouTubeLink::Annonce(Prefix)} [string trimright ${output} ${::YouTubeLink::Annonce(Split_Char)}]"
@@ -538,7 +559,7 @@ proc ::YouTubeLink::IRC:Listen:Links {nick uhost hand chan text} {
     set MUSIC_CHANNEL           [dict get $VIDEO channel]
     set MUSIC_DURATION          [::YouTubeLink::format::duration [dict get $VIDEO duration]]
     set MUSIC_VIEWED            [::YouTubeLink::add_thousand_separators [dict get $VIDEO views] .]
-    puthelp "PRIVMSG ${chan} :${::YouTubeLink::Annonce(Prefix)} [subst ${::YouTubeLink::Annonce(Message)}]"
+    puthelp "PRIVMSG ${chan} :${::YouTubeLink::Annonce(Prefix)} [::YouTubeLink::renderTemplate ${::YouTubeLink::Annonce(Message)} [dict create MUSIC_TITLE ${MUSIC_TITLE} MUSIC_CHANNEL ${MUSIC_CHANNEL} MUSIC_DURATION ${MUSIC_DURATION} MUSIC_PUBLISH ${MUSIC_PUBLISH} MUSIC_VIEWED ${MUSIC_VIEWED}] ${::YouTubeLink::Annonce(Max_Bytes)}]"
 }
 
 # Formate les durées VOD renvoyées par l'API YouTube (ISO 8601).

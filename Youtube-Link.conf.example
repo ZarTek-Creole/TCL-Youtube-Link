@@ -14,6 +14,7 @@ array set ::YouTubeLink::Config {
     Annonce(Null_Resultat)   "\002\00305Aucun Resultat trouvé.\003"
     Annonce(Split_Char)      " \00304|\003 "
     Annonce(Max_Links)       2
+    Annonce(Max_Bytes)       400
     Format(Date)             "%d/%m/%Y"
     Format(Date_locale)      "fr"
     Channels(Allow)          "*"
