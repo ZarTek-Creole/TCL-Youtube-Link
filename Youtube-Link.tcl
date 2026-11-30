@@ -469,6 +469,35 @@ proc ::YouTubeLink::IRC:Search { nick uhost hand chan text } {
         puthelp "PRIVMSG ${chan} :${::YouTubeLink::Annonce(Prefix)} ${Annonce(Null_Resultat)}"
         return
     }
+    set needDetails [expr {
+        [string match "*MUSIC_DURATION*" ${::YouTubeLink::Annonce(Message_Search)}] ||
+        [string match "*MUSIC_PUBLISH*" ${::YouTubeLink::Annonce(Message_Search)}] ||
+        [string match "*MUSIC_CHANNEL*" ${::YouTubeLink::Annonce(Message_Search)}] ||
+        [string match "*MUSIC_VIEWED*" ${::YouTubeLink::Annonce(Message_Search)}]
+    }]
+    set detailsById {}
+    if {${needDetails}} {
+        set detailIds {}
+        foreach searchItem ${ITEMS_DATA} {
+            set detailId [::YouTubeLink::video::value ${searchItem} {id videoId} ""]
+            if {$detailId ne ""} { lappend detailIds ${detailId} }
+        }
+        if {[llength ${detailIds}] > 0} {
+            set URL_Link "${::YouTubeLink::API(URL)}/videos?[::http::formatQuery id [join ${detailIds} ,] part snippet,statistics,contentDetails fields {items(id,snippet(title,channelTitle,publishedAt),statistics(viewCount),contentDetails(duration))} key ${::YouTubeLink::API(Key)}]"
+            if {[catch {
+                set DETAIL_DATA [::YouTubeLink::API:GetInfo ${URL_Link}]
+                ::YouTubeLink::API:ControlInfo ${DETAIL_DATA}
+            } ERROR_MSG]} {
+                puthelp "PRIVMSG ${chan} :${::YouTubeLink::Annonce(Prefix)} ERROR: ${ERROR_MSG}"
+                return
+            }
+            foreach detailItem [dict get ${DETAIL_DATA} items] {
+                set detailModel [::YouTubeLink::video::fromApiItem ${detailItem}]
+                set detailId [dict get ${detailModel} id]
+                if {$detailId ne ""} { dict set detailsById ${detailId} ${detailModel} }
+            }
+        }
+    }
     for { set i 0 } { ${i} < ${ITEMS_DATA_LENGTH} } { incr i } {
         set SEARCH_ITEM        [lindex ${ITEMS_DATA} ${i}]
         set ITEM_ID            [::YouTubeLink::video::value ${SEARCH_ITEM} {id videoId} ""]
@@ -482,24 +511,8 @@ proc ::YouTubeLink::IRC:Search { nick uhost hand chan text } {
         set ITEM_TITLE          [string map -nocase [list "&amp;" "&" "&#39;" "'" "&quot;" "\""] ${TMP_TITLE}];
         set ITEM_LINK           "${::YouTubeLink::Annonce(URL_YT)}${ITEM_ID}";
 
-        if {
-            [string match "*MUSIC_DURATION*" ${::YouTubeLink::Annonce(Message_Search)}]                                 ||  \
-                [string match "*MUSIC_PUBLISH*" ${::YouTubeLink::Annonce(Message_Search)}]                              ||  \
-                [string match "*MUSIC_CHANNEL*" ${::YouTubeLink::Annonce(Message_Search)}]                              ||  \
-                [string match "*MUSIC_DURATION*" ${::YouTubeLink::Annonce(Message_Search)}]                             ||  \
-                [string match "*MUSIC_VIEWED*" ${::YouTubeLink::Annonce(Message_Search)}]
-        } {
-            set URL_Link        "${::YouTubeLink::API(URL)}/videos?id=${ITEM_ID}&part=snippet,statistics,contentDetails&fields=items(snippet(title,channelTitle,publishedAt),statistics(viewCount),contentDetails(duration))&[::http::formatQuery key ${::YouTubeLink::API(Key)}]"
-            if { [ catch {
-                set URL_DATA [::YouTubeLink::API:GetInfo ${URL_Link}]
-                ::YouTubeLink::API:ControlInfo ${URL_DATA}
-            } ERROR_MSG ] } {
-                puthelp "PRIVMSG ${chan} :${::YouTubeLink::Annonce(Prefix)} ERROR: ${ERROR_MSG}"
-                return
-            }
-            set ITEM_DATA       [lindex [dict get ${URL_DATA} items] 0]
-            if {$ITEM_DATA eq ""} { continue }
-            set VIDEO           [::YouTubeLink::video::fromApiItem ${ITEM_DATA}]
+        if {${needDetails} && [dict exists ${detailsById} ${ITEM_ID}]} {
+            set VIDEO           [dict get ${detailsById} ${ITEM_ID}]
             set MUSIC_PUBLISH   [::YouTubeLink::formatPublishDate [dict get ${VIDEO} published]]
             set MUSIC_CHANNEL   [dict get ${VIDEO} channel]
             set MUSIC_DURATION  [::YouTubeLink::format::duration [dict get ${VIDEO} duration]]
