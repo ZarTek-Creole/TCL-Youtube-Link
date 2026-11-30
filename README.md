@@ -97,6 +97,19 @@ set Channels(Allow)		"*"
 
 Rehasher ou redemmarer votre eggdrop.
 
+# Tests
+
+Les tests sont hors réseau et n'utilisent aucune clé API réelle. Depuis la
+racine du projet :
+
+```
+tests/run.sh
+```
+
+Le runner retourne un code non nul dès qu'un harnais échoue ou rapporte un
+nombre de tests en échec différent de zéro. La même commande est exécutée par
+GitHub Actions sur les push et les pull requests.
+
 # Donation
 Si le script ou le travail accompli vous plaît, vous pouvez faire une don pour encourager :
 * https://ko-fi.com/zartek
