@@ -47,6 +47,7 @@ namespace eval ::YouTubeLink {
     variable Script
     variable Bind
     variable Channels
+    variable SearchState
     variable ScriptDir [file dirname [file normalize [info script]]]
 
     # Valeur du scripts :
@@ -144,6 +145,27 @@ proc ::YouTubeLink::formatPublishDate { iso8601 } {
     return ${formattedDate}
 }
 namespace eval ::YouTubeLink::video {}
+namespace eval ::YouTubeLink::SearchState {
+    variable values
+    array set values {}
+}
+proc ::YouTubeLink::SearchState::key {chan nick} {
+    return "${chan}\u001f${nick}"
+}
+proc ::YouTubeLink::SearchState::clear {} {
+    variable values
+    array unset values
+}
+proc ::YouTubeLink::SearchState::store {chan nick ids} {
+    variable values
+    set values([::YouTubeLink::SearchState::key ${chan} ${nick}]) ${ids}
+}
+proc ::YouTubeLink::SearchState::get {chan nick number} {
+    variable values
+    set key [::YouTubeLink::SearchState::key ${chan} ${nick}]
+    if {![info exists values(${key})] || ![string is integer -strict ${number}] || ${number} < 1} { return "" }
+    return [lindex $values(${key}) [expr {$number - 1}]]
+}
 proc ::YouTubeLink::LoadConfig { } {
     variable Script
     variable Config
@@ -368,10 +390,10 @@ proc ::YouTubeLink::IRC:Search { nick uhost hand chan text } {
         [string match -nocase "info" [lindex ${text} 0]]                        \
             && [string is digit -strict [lindex ${text} 1]]                     \
             && [lindex ${text} 2] == ""                                         \
-            && [info exists ::YouTubeLink::YTDB([lindex ${text} 1])]
+            && [::YouTubeLink::SearchState::get ${chan} ${nick} [lindex ${text} 1]] ne ""
     } {
         set NUM    [lindex ${text} 1]
-        ::YouTubeLink::IRC:Listen:Links ${nick} ${uhost} ${hand} ${chan} "${::YouTubeLink::Annonce(URL_YT)}$::YouTubeLink::YTDB(${NUM})"
+        ::YouTubeLink::IRC:Listen:Links ${nick} ${uhost} ${hand} ${chan} "${::YouTubeLink::Annonce(URL_YT)}[::YouTubeLink::SearchState::get ${chan} ${nick} ${NUM}]"
         return
     }
 
@@ -393,6 +415,7 @@ proc ::YouTubeLink::IRC:Search { nick uhost hand chan text } {
     set ITEMS_DATA_LENGTH       [llength ${ITEMS_DATA}]
     set ITEM_NUM                0
     set LOOP_NUM                0
+    set SEARCH_IDS              {}
     if { ${ITEMS_DATA_LENGTH} == 0 } {
         puthelp "PRIVMSG ${chan} :${::YouTubeLink::Annonce(Prefix)} ${Annonce(Null_Resultat)}"
         return
@@ -404,6 +427,7 @@ proc ::YouTubeLink::IRC:Search { nick uhost hand chan text } {
 
         incr ITEM_NUM
         incr LOOP_NUM
+        lappend SEARCH_IDS ${ITEM_ID}
         set ::YouTubeLink::YTDB($ITEM_NUM)    ${ITEM_ID}
         set TMP_TITLE           [::YouTubeLink::video::value ${SEARCH_ITEM} {snippet title} "N/A"]
         set ITEM_TITLE          [string map -nocase [list "&amp;" "&" "&#39;" "'" "&quot;" "\""] ${TMP_TITLE}];
@@ -443,6 +467,7 @@ proc ::YouTubeLink::IRC:Search { nick uhost hand chan text } {
     if { ${output} != "" } {
         puthelp "PRIVMSG ${chan} :${::YouTubeLink::Annonce(Prefix)} [string trimright ${output} ${::YouTubeLink::Annonce(Split_Char)}]"
     }
+    ::YouTubeLink::SearchState::store ${chan} ${nick} ${SEARCH_IDS}
     set CMD     [lindex ${::YouTubeLink::CMDIRC(Public)} 0]
     puthelp "PRIVMSG ${chan} :${::YouTubeLink::Annonce(Prefix)} Info: ${CMD} info <num>"
 }
