@@ -434,6 +434,15 @@ proc ::YouTubeLink::IRC:Search { nick uhost hand chan text } {
     } {
         return
     }
+    set subcommand [string tolower [lindex ${text} 0]]
+    if {$subcommand eq "help" && [lindex ${text} 1] eq ""} {
+        puthelp "PRIVMSG ${chan} :${::YouTubeLink::Annonce(Prefix)} Commandes: !yt <recherche>, !yt info <num>, !yt help, !yt version"
+        return
+    }
+    if {$subcommand eq "version" && [lindex ${text} 1] eq ""} {
+        puthelp "PRIVMSG ${chan} :${::YouTubeLink::Annonce(Prefix)} ${::YouTubeLink::Script(Name)} ${::YouTubeLink::Script(Version)}"
+        return
+    }
     # !yt info 1
     if {
         [string match -nocase "info" [lindex ${text} 0]]                        \
