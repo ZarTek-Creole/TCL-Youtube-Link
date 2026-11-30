@@ -35,4 +35,15 @@ test search-state-replace-1.0 {Une nouvelle recherche remplace l’ancienne list
     list [::YouTubeLink::SearchState::get #one Alice 1] [::YouTubeLink::SearchState::get #one Alice 2]
 } -result {new-id {}}
 
+test search-state-expire-1.0 {Un contexte expiré ne retourne plus de résultat} -body {
+    ::YouTubeLink::SearchState::store #one Alice {expiring-id}
+    ::YouTubeLink::SearchState::expire #one Alice
+    ::YouTubeLink::SearchState::get #one Alice 1
+} -result {}
+
+test throttle-typed-keys-1.0 {Les catégories de throttle ne collisionnent pas} -body {
+    array unset ::YouTubeLink::Throttled
+    list [::YouTubeLink::ThrottleKey user same] [::YouTubeLink::ThrottleKey channel same] [::YouTubeLink::ThrottleKey link same]
+} -result {user:same channel:same link:same}
+
 cleanupTests

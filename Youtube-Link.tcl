@@ -147,24 +147,46 @@ proc ::YouTubeLink::formatPublishDate { iso8601 } {
 namespace eval ::YouTubeLink::video {}
 namespace eval ::YouTubeLink::SearchState {
     variable values
+    variable expires
+    variable ttl 300
+    variable maxItems 50
     array set values {}
+    array set expires {}
 }
 proc ::YouTubeLink::SearchState::key {chan nick} {
     return "${chan}\u001f${nick}"
 }
 proc ::YouTubeLink::SearchState::clear {} {
     variable values
+    variable expires
     array unset values
+    array unset expires
 }
 proc ::YouTubeLink::SearchState::store {chan nick ids} {
     variable values
-    set values([::YouTubeLink::SearchState::key ${chan} ${nick}]) ${ids}
+    variable expires
+    variable ttl
+    variable maxItems
+    set key [::YouTubeLink::SearchState::key ${chan} ${nick}]
+    set values(${key}) [lrange ${ids} 0 [expr {$maxItems - 1}]]
+    set expires(${key}) [expr {[clock seconds] + ${ttl}}]
 }
 proc ::YouTubeLink::SearchState::get {chan nick number} {
     variable values
+    variable expires
     set key [::YouTubeLink::SearchState::key ${chan} ${nick}]
     if {![info exists values(${key})] || ![string is integer -strict ${number}] || ${number} < 1} { return "" }
+    if {[info exists expires(${key})] && [clock seconds] >= $expires(${key})} {
+        unset -nocomplain values(${key}) expires(${key})
+        return ""
+    }
     return [lindex $values(${key}) [expr {$number - 1}]]
+}
+proc ::YouTubeLink::SearchState::expire {chan nick} {
+    variable values
+    variable expires
+    set key [::YouTubeLink::SearchState::key ${chan} ${nick}]
+    unset -nocomplain values(${key}) expires(${key})
 }
 proc ::YouTubeLink::LoadConfig { } {
     variable Script
@@ -295,20 +317,26 @@ proc ::YouTubeLink::Script:Unload {args} {
     }
     namespace delete [namespace current] ::[namespace current]
 }
+proc ::YouTubeLink::ThrottleKey { type value } {
+    return "${type}:${value}"
+}
 proc ::YouTubeLink::ThrottleCheck { nick chan link } {
-    if { [info exists ::YouTubeLink::Throttled($link)]} {
+    set linkKey [::YouTubeLink::ThrottleKey link ${link}]
+    set channelKey [::YouTubeLink::ThrottleKey channel ${chan}]
+    set userKey [::YouTubeLink::ThrottleKey user ${nick}]
+    if { [info exists ::YouTubeLink::Throttled(${linkKey})]} {
         ::YouTubeLink::DEBUG "::YouTubeLink::ThrottleCheck search term or video id: ${link}, is Throttled at the moment"
         return 1
-    } elseif {[info exists ::YouTubeLink::Throttled($chan)]} {
+    } elseif {[info exists ::YouTubeLink::Throttled(${channelKey})]} {
         ::YouTubeLink::DEBUG  "::YouTubeLink::ThrottleCheck Channel ${chan} is Throttled at the moment"
         return 1
-    } elseif {[info exists ::YouTubeLink::Throttled($nick)]} {
+    } elseif {[info exists ::YouTubeLink::Throttled(${userKey})]} {
         ::YouTubeLink::DEBUG  "::YouTubeLink::ThrottleCheck User ${nick} is Throttled at the moment"
         return 1
     } else {
-        set ::YouTubeLink::Throttled($nick) [utimer ${::YouTubeLink::Throttled(User)} [list unset ::YouTubeLink::Throttled($nick)]]
-        set ::YouTubeLink::Throttled($chan) [utimer ${::YouTubeLink::Throttled(Channel)} [list unset ::YouTubeLink::Throttled($chan)]]
-        set ::YouTubeLink::Throttled($link) [utimer ${::YouTubeLink::Throttled(Link)} [list unset ::YouTubeLink::Throttled($link)]]
+        set ::YouTubeLink::Throttled(${userKey}) [utimer ${::YouTubeLink::Throttled(User)} [list unset ::YouTubeLink::Throttled(${userKey})]]
+        set ::YouTubeLink::Throttled(${channelKey}) [utimer ${::YouTubeLink::Throttled(Channel)} [list unset ::YouTubeLink::Throttled(${channelKey})]]
+        set ::YouTubeLink::Throttled(${linkKey}) [utimer ${::YouTubeLink::Throttled(Link)} [list unset ::YouTubeLink::Throttled(${linkKey})]]
         return 0
     }
 }

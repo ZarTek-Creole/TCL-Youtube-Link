@@ -115,9 +115,9 @@ test p0-01-link-announcement-date-1.0 {
 } -setup {
     set ::testSupport::messages {}
     set ::testSupport::apiResponse [::testSupport::videoResponse]
-    array unset ::YouTubeLink::Throttled Nick
-    array unset ::YouTubeLink::Throttled #channel
-    array unset ::YouTubeLink::Throttled dQw4w9WgXcQ
+    array unset ::YouTubeLink::Throttled user:Nick
+    array unset ::YouTubeLink::Throttled channel:#channel
+    array unset ::YouTubeLink::Throttled link:dQw4w9WgXcQ
 } -body {
     if {[catch {
         ::YouTubeLink::IRC:Listen:Links Nick ident@host handle #channel \
@@ -134,9 +134,9 @@ test p0-01-link-announcement-date-missing-1.0 {
 } -setup {
     set ::testSupport::messages {}
     set ::testSupport::apiResponse [::testSupport::videoResponse {}]
-    array unset ::YouTubeLink::Throttled Nick
-    array unset ::YouTubeLink::Throttled #channel
-    array unset ::YouTubeLink::Throttled dQw4w9WgXcQ
+    array unset ::YouTubeLink::Throttled user:Nick
+    array unset ::YouTubeLink::Throttled channel:#channel
+    array unset ::YouTubeLink::Throttled link:dQw4w9WgXcQ
 } -body {
     if {[catch {
         ::YouTubeLink::IRC:Listen:Links Nick ident@host handle #channel \
