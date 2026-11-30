@@ -9,7 +9,7 @@
 
 Le noyau du script est désormais testable hors réseau, configuré hors du code, défensif sur les réponses API, plus sûr pour les logs et les templates IRC, isolé par contexte utilisateur/salon et optimisé pour limiter les requêtes de quota.
 
-La suite stricte `tests/run.sh` passe avec **35 tests réussis, 0 échec** sous Tcl 8.6.14. Elle couvre les dates, durées ISO 8601, HTTP/API, configuration, modèle vidéo, unload, journaux, état de recherche, renderer IRC et URLs YouTube modernes.
+La suite stricte `tests/run.sh` passe avec **37 tests réussis, 0 échec** sous Tcl 8.6.14. Elle couvre les dates, durées ISO 8601, HTTP/API, configuration, modèle vidéo, unload, journaux, état de recherche, renderer IRC et URLs YouTube modernes.
 
 ## Chantiers livrés
 
@@ -24,6 +24,7 @@ La suite stricte `tests/run.sh` passe avec **35 tests réussis, 0 échec** sous 
 | Renderer | Tokens whitelistés, pas de `subst`, sortie bornée en octets | `44d5fb4`, 3 tests P0-08 |
 | Quota | Détails vidéo regroupés en une requête `videos.list` | `2477547` |
 | URLs | `watch`, `youtu.be`, `shorts`, `embed`, `youtube-nocookie` | `8bfa39f`, 6 tests P0-09 |
+| UX IRC | `!yt help` et `!yt version` sans appel API | `0600510`, 2 tests P0-10 |
 | Gouvernance | GPL-2.0, contribution, sécurité, changelog | `b1d5bf5` |
 
 ## Commits locaux vérifiés
@@ -40,9 +41,10 @@ da7cf09 chore(repo): snapshot initial avant modernisation
  2477547 perf(api): regrouper les details video d une recherche
  8bfa39f feat(url): reconnaitre les formats YouTube modernes
  b1d5bf5 docs: aligner licence gouvernance et changelog
+ 0600510 feat(irc): ajouter help et version sans appel API
 ```
 
-Chaque commit contient le trailer `Co-authored-by: Manus <dev-agent@manus.ai>`. Le dernier état vérifié a été poussé sur `origin/manus/modernisation-v3`. Le dernier hash distant vérifié est `b1d5bf5e53e8d1c39d3053a26c764873904b1c29`.
+Chaque commit contient le trailer `Co-authored-by: Manus <dev-agent@manus.ai>`. Le dernier état vérifié a été poussé sur `origin/manus/modernisation-v3`. Le dernier hash distant vérifié avant la mise à jour de ce rapport est `0600510ad4e28ea256d676b39da1a3c85ed61d92`.
 
 ## Commandes de validation
 
