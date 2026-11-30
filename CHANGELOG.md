@@ -1,0 +1,15 @@
+# Changelog
+
+## Unreleased — modernisation v3
+
+- Correction du formatage des dates et durées YouTube.
+- Client HTTP/API défensif avec nettoyage garanti des tokens.
+- Configuration externe obligatoire et clé API absente du code.
+- Modèle vidéo défensif pour les réponses API partielles.
+- Nettoyage réel des bindings lors de l’unload.
+- Journaux débarrassés des contrôles IRC.
+- État de recherche isolé par utilisateur et salon, borné et expirant.
+- Renderer IRC whitelisté, non évalué par Tcl et limité en octets.
+- Requêtes de détails vidéo regroupées pour réduire le quota.
+- Extraction des formats `watch`, `youtu.be`, `shorts`, `embed` et `youtube-nocookie`.
+- Suite de régression Tcl et workflow GitHub Actions hors réseau.

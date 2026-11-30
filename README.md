@@ -1,8 +1,8 @@
 <span class="badge-opencollective"><a href="https://github.com/ZarTek-Creole/DONATE" title="Donate to this project"><img src="https://img.shields.io/badge/open%20collective-donate-yellow.svg" alt="Open Collective donate button" /></a></span>
-[![CC BY 4.0][cc-by-shield]][cc-by]
+[![GPL-2.0][license-shield]][license]
 
-[cc-by]: http://creativecommons.org/licenses/by/4.0/
-[cc-by-shield]: https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg
+[license]: ./LICENSE
+[license-shield]: https://img.shields.io/badge/License-GPL%202.0-blue.svg
 - [Auteur](#auteur)
 - [Pre-requis](#pre-requis)
 - [Website](#website)
@@ -127,6 +127,9 @@ MenzAgitat | tips/toolbox | https://www.boulets.oqp.me/
 
 # Contributeurs
 Toute contribution est la bienvenue
+
+Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour les tests et les pull requests.
+Les signalements sensibles sont décrits dans [SECURITY.md](SECURITY.md).
 
 # Documentation du code
 https://zartek-creole.github.io/TCL-Youtube-Link/
