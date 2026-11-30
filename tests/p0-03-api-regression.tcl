@@ -162,4 +162,11 @@ test p0-03-api-schema-error-cleanup-1.0 {
         $::testSupport::cleanedTokens $::testSupport::unregisterCount
 } -result {1 1 token-1 1}
 
+test p0-03-api-error-without-message-1.0 {
+    Une erreur API sans message exploitable reste normalisée.
+} -body {
+    set status [catch {::YouTubeLink::API:ControlInfo [dict create error [dict create]]} message]
+    list $status $message
+} -result {1 {erreur API YouTube inconnue}}
+
 cleanupTests

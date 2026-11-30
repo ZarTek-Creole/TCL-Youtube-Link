@@ -292,7 +292,11 @@ proc ::YouTubeLink::ThrottleCheck { nick chan link } {
 }
 proc ::YouTubeLink::API:ControlInfo { URL_DATA } {
     if { [dict exists ${URL_DATA} error] } {
-        return -code error [dict get [dict get ${URL_DATA} error] message]
+        set errorData [dict get ${URL_DATA} error]
+        if {[dict exists ${errorData} message] && [dict get ${errorData} message] ne ""} {
+            return -code error [dict get ${errorData} message]
+        }
+        return -code error "erreur API YouTube inconnue"
     }
     return ${URL_DATA}
 }
@@ -420,15 +424,13 @@ proc ::YouTubeLink::IRC:Search { nick uhost hand chan text } {
                 puthelp "PRIVMSG ${chan} :${::YouTubeLink::Annonce(Prefix)} ERROR: ${ERROR_MSG}"
                 return
             }
-            set ITEM_DATA       {*}[dict get ${URL_DATA} items]
-            set MP_iso8601      ""
-            if { [dict exists ${ITEM_DATA} snippet publishedAt] } {
-                set MP_iso8601  [dict get ${ITEM_DATA} snippet publishedAt]
-            }
-            set MUSIC_PUBLISH   [::YouTubeLink::formatPublishDate ${MP_iso8601}]
-            set MUSIC_CHANNEL   [encoding convertfrom [dict get ${ITEM_DATA} snippet channelTitle]]
-            set MUSIC_DURATION  [::YouTubeLink::format::duration [dict get ${ITEM_DATA} contentDetails duration]]
-            set MUSIC_VIEWED    [::YouTubeLink::add_thousand_separators [dict get ${ITEM_DATA} statistics viewCount] .]
+            set ITEM_DATA       [lindex [dict get ${URL_DATA} items] 0]
+            if {$ITEM_DATA eq ""} { continue }
+            set VIDEO           [::YouTubeLink::video::fromApiItem ${ITEM_DATA}]
+            set MUSIC_PUBLISH   [::YouTubeLink::formatPublishDate [dict get ${VIDEO} published]]
+            set MUSIC_CHANNEL   [dict get ${VIDEO} channel]
+            set MUSIC_DURATION  [::YouTubeLink::format::duration [dict get ${VIDEO} duration]]
+            set MUSIC_VIEWED    [::YouTubeLink::add_thousand_separators [dict get ${VIDEO} views] .]
         }
 
         append output           [subst ${::YouTubeLink::Annonce(Message_Search)}] ${::YouTubeLink::Annonce(Split_Char)}
