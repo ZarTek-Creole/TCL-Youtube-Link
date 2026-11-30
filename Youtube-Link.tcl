@@ -356,6 +356,11 @@ proc ::YouTubeLink::ThrottleCheck { nick chan link } {
         return 0
     }
 }
+proc ::YouTubeLink::extractVideoId { text } {
+    set pattern {(?i)(?:^|[[:space:]<(])https?://(?:www\.)?(?:youtube\.com/(?:watch\?[^[:space:]]*?v=|shorts/|embed/)|youtube-nocookie\.com/embed/|youtu\.be/)([[:alnum:]_-]{11})(?:[^[:alnum:]_-]|$)}
+    if {[regexp -- ${pattern} ${text} -> id]} { return ${id} }
+    return ""
+}
 proc ::YouTubeLink::API:ControlInfo { URL_DATA } {
     if { [dict exists ${URL_DATA} error] } {
         set errorData [dict get ${URL_DATA} error]
@@ -544,10 +549,12 @@ proc ::YouTubeLink::IRC:Listen:Links {nick uhost hand chan text} {
     }
     ::YouTubeLink::DEBUG "::YouTubeLink::IRC:Listen:Links is running with ${text} from ${chan}/${nick}"
 
-    if { ![regexp -nocase -- ${::YouTubeLink::Bind(RE_URLMatching)} ${text} URL_Link id] } {
+    set id [::YouTubeLink::extractVideoId ${text}]
+    if { ${id} eq "" } {
         ::YouTubeLink::DEBUG "::YouTubeLink::IRC:Listen:Links ERREUR: regexp ${::YouTubeLink::Bind(RE_URLMatching)} not match ${text} sur ${chan}"
         return
     }
+    set URL_Link "${::YouTubeLink::Annonce(URL_YT)}${id}"
     if { [::YouTubeLink::ThrottleCheck ${nick} ${chan} ${id}] } {
         ::YouTubeLink::DEBUG  "::YouTubeLink::IRC:Listen:Links INFO: ThrottleCheck protection: ${nick} ${chan} ${text}"
         return
