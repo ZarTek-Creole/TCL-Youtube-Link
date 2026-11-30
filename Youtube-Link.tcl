@@ -103,7 +103,15 @@ proc ::YouTubeLink::add_thousand_separators { Nombre {seprator " "} } {
 }
 proc ::YouTubeLink::DEBUG { text } {
     variable Script
-    if { ${::YouTubeLink::Script(Debug)} } { putlog "\[${::YouTubeLink::Script(Name)}\] ${text}" }
+    if { ${::YouTubeLink::Script(Debug)} } { ::YouTubeLink::LOG "\[${::YouTubeLink::Script(Name)}\] ${text}" }
+}
+proc ::YouTubeLink::LOG { text } {
+    regsub -all {[^\x09\x20-\x7e\x80-\xff]} ${text} {} cleanText
+    putlog ${cleanText}
+}
+proc ::YouTubeLink::LOGLEVEL { level channel text } {
+    regsub -all {[^\x09\x20-\x7e\x7e\x80-\xff]} ${text} {} cleanText
+    putloglev ${level} ${channel} ${cleanText}
 }
 # Formate une date ISO 8601 de l'API YouTube sans laisser une erreur Tcl
 # interrompre une annonce IRC. Une date inconnue ou invalide devient N/A.
@@ -228,12 +236,12 @@ proc ::YouTubeLink::INIT { } {
 
     if {![::YouTubeLink::LoadConfig]} { return }
 
-    if { [package vcompare [regexp -inline {^[[:digit:]\.]+} ${::version}] 1.6.20] == -1 } { putloglev o * "\[${::YouTubeLink::Script(Name)} - erreur\] La version de votre Eggdrop est ${::version}\003; ${::YouTubeLink::Script(Name)} ne fonctionnera correctement que sur les Eggdrops version 1.6.20 ou supérieure." ; return }
-    if { [::tcl::info::tclversion] < 8.5 } { putloglev o * "\[${::YouTubeLink::Script(Name)} - erreur\] ${::YouTubeLink::Script(Name)} nécessite que Tcl 8.5 (ou plus) soit installé pour fonctionner. Votre version actuelle de Tcl est ${::tcl_version}\003." ; return }
-    if { [catch { package require tls 1.7.11 }] } { putloglev o * "\[${::YouTubeLink::Script(Name)} - erreur\] ${::YouTubeLink::Script(Name)} nécessite le package tls 1.7 (ou plus) pour fonctionner. Le chargement du script a été annulé." ; return }
-    if { [catch { package require http 2.8.9 }] } { putloglev o * "\[${::YouTubeLink::Script(Name)} - erreur\] ${::YouTubeLink::Script(Name)} nécessite le package http 2.8.9 (ou plus) pour fonctionner. Le chargement du script a été annulé." ; return }
-    if { [catch { package require json 1.3 }] } { putloglev o * "\[${::YouTubeLink::Script(Name)} - erreur\] ${::YouTubeLink::Script(Name)} nécessite le package json 1.3 (ou plus) pour fonctionner. Le chargement du script a été annulé." ; return }
-    if { [catch { package require clock::iso8601 0.1 }] } { putloglev o * "\[${::YouTubeLink::Script(Name)} - erreur\] ${::YouTubeLink::Script(Name)} nécessite le package clock::iso8601 0.1 (ou plus) pour fonctionner. Le chargement du script a été annulé." ; return }
+    if { [package vcompare [regexp -inline {^[[:digit:]\.]+} ${::version}] 1.6.20] == -1 } { ::YouTubeLink::LOGLEVEL o * "\[${::YouTubeLink::Script(Name)} - erreur\] La version de votre Eggdrop est ${::version}\003; ${::YouTubeLink::Script(Name)} ne fonctionnera correctement que sur les Eggdrops version 1.6.20 ou supérieure." ; return }
+    if { [::tcl::info::tclversion] < 8.5 } { ::YouTubeLink::LOGLEVEL o * "\[${::YouTubeLink::Script(Name)} - erreur\] ${::YouTubeLink::Script(Name)} nécessite que Tcl 8.5 (ou plus) soit installé pour fonctionner. Votre version actuelle de Tcl est ${::tcl_version}\003." ; return }
+    if { [catch { package require tls 1.7.11 }] } { ::YouTubeLink::LOGLEVEL o * "\[${::YouTubeLink::Script(Name)} - erreur\] ${::YouTubeLink::Script(Name)} nécessite le package tls 1.7 (ou plus) pour fonctionner. Le chargement du script a été annulé." ; return }
+    if { [catch { package require http 2.8.9 }] } { ::YouTubeLink::LOGLEVEL o * "\[${::YouTubeLink::Script(Name)} - erreur\] ${::YouTubeLink::Script(Name)} nécessite le package http 2.8.9 (ou plus) pour fonctionner. Le chargement du script a été annulé." ; return }
+    if { [catch { package require json 1.3 }] } { ::YouTubeLink::LOGLEVEL o * "\[${::YouTubeLink::Script(Name)} - erreur\] ${::YouTubeLink::Script(Name)} nécessite le package json 1.3 (ou plus) pour fonctionner. Le chargement du script a été annulé." ; return }
+    if { [catch { package require clock::iso8601 0.1 }] } { ::YouTubeLink::LOGLEVEL o * "\[${::YouTubeLink::Script(Name)} - erreur\] ${::YouTubeLink::Script(Name)} nécessite que le package clock::iso8601 0.1 soit installé. Le chargement du script a été annulé." ; return }
 
     ::http::config -useragent ${::YouTubeLink::API(UserAgent)}
     ###############################################################################
