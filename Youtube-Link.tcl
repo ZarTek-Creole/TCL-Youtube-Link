@@ -248,8 +248,17 @@ proc ::YouTubeLink::INIT { } {
 proc ::YouTubeLink::Script:Unload {args} {
     variable Script
     putlog "Désallocation des ressources de ${::YouTubeLink::Script(Name)} ..."
-    foreach binding [lsearch -inline -all -regexp [binds *[set ns [::tcl::string::range [namespace current] 2 end]]*] " \{?(::)?${ns}"] {
-        putlog "unbind [lindex ${binding} 0] [lindex ${binding} 1] [lindex ${binding} 2] [lindex ${binding} 4]"
+    set namespaceName [namespace current]
+    foreach binding [binds *${namespaceName}*] {
+        set bindType [lindex ${binding} 0]
+        set bindFlags [lindex ${binding} 1]
+        set bindMatch [lindex ${binding} 2]
+        set bindCommand [lindex ${binding} 3]
+        if {$bindCommand eq ""} { set bindCommand [lindex ${binding} 4] }
+        if {$bindType ne "" && $bindCommand ne ""} {
+            catch {unbind ${bindType} ${bindFlags} ${bindMatch} ${bindCommand}}
+            putlog "unbind ${bindType} ${bindFlags} ${bindMatch} ${bindCommand}"
+        }
     }
     foreach running_utimer [utimers] {
         if { [::tcl::string::match "*[namespace current]::*" [lindex ${running_utimer} 1]] } { killutimer [lindex ${running_utimer} 2] }
@@ -499,4 +508,3 @@ proc ::YouTubeLink::FCT:ISO8601:TO:DURATION { isoDuration } {
 }
 # Chargement du script
 ::YouTubeLink::INIT
-
