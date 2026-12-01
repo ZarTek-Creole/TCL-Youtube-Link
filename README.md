@@ -1,8 +1,8 @@
 <span class="badge-opencollective"><a href="https://github.com/ZarTek-Creole/DONATE" title="Donate to this project"><img src="https://img.shields.io/badge/open%20collective-donate-yellow.svg" alt="Open Collective donate button" /></a></span>
-[![CC BY 4.0][cc-by-shield]][cc-by]
+[![GPL-2.0][license-shield]][license]
 
-[cc-by]: http://creativecommons.org/licenses/by/4.0/
-[cc-by-shield]: https://img.shields.io/badge/License-CC%20BY%204.0-lightgrey.svg
+[license]: ./LICENSE
+[license-shield]: https://img.shields.io/badge/License-GPL%202.0-blue.svg
 - [Auteur](#auteur)
 - [Pre-requis](#pre-requis)
 - [Website](#website)
@@ -28,8 +28,8 @@
 ZarTek-Creole @ github.com/ZarTek-Creole
 
 # Pre-requis
-* eggdrop min v1.6.20 
-* package tcl min v8.5
+* eggdrop min v1.9.x
+* package tcl min v8.6
 * package tls min v1.7.11
 * package http min v2.8.9
 * package json min v1.3
@@ -52,15 +52,27 @@ git clone https://github.com/ZarTek-Creole/TCL-Youtube-Link /home/<eggdrop>/scri
 ## Installation & Configuration
 Verifier que le repertoire ce trouve bien dans le repertoire `scripts/` de votre eggdrop.
 
-Editez le fichier Youtube-link.tcl, en rensiegnant les variables au début par rapport a vos envies/besoins.
+Copiez `Youtube-Link.conf.example` vers `Youtube-Link.conf`, puis éditez uniquement ce dernier fichier :
 
-Mettez bien une clef API que vous pouvez obtenir gratuitement sur https://console.cloud.google.com/apis/api/youtube.googleapis.com/overview
+```
+cp Youtube-Link.conf.example Youtube-Link.conf
+chmod 600 Youtube-Link.conf
+```
+
+Renseignez `API(Key)` avec une clé dédiée obtenue depuis la console Google Cloud
+(https://console.cloud.google.com/apis/api/youtube.googleapis.com/overview). Ne
+commitez jamais `Youtube-Link.conf` : le script refuse de démarrer sans ce fichier
+ou avec la valeur `<YOUR_API_KEY>`.
 
 Ajouter dans votre fichier eggdrop.conf le script:
 
 ```
 source scripts/TCL-Youtube-Link/Youtube-Link.tcl
 ```
+
+Le fichier de configuration doit se trouver à côté de `Youtube-Link.tcl`. Après
+une modification, rehashez ou redémarrez Eggdrop ; un fichier absent ou invalide
+est refusé avant l'installation des binds.
 # Configuration des salons
 ## Par Flags
 ### Activation sur un salon spécifique
@@ -85,6 +97,19 @@ set Channels(Allow)		"*"
 
 Rehasher ou redemmarer votre eggdrop.
 
+# Tests
+
+Les tests sont hors réseau et n'utilisent aucune clé API réelle. Depuis la
+racine du projet :
+
+```
+tests/run.sh
+```
+
+Le runner retourne un code non nul dès qu'un harnais échoue ou rapporte un
+nombre de tests en échec différent de zéro. La même commande est exécutée par
+GitHub Actions sur les push et les pull requests.
+
 # Donation
 Si le script ou le travail accompli vous plaît, vous pouvez faire une don pour encourager :
 * https://ko-fi.com/zartek
@@ -102,6 +127,9 @@ MenzAgitat | tips/toolbox | https://www.boulets.oqp.me/
 
 # Contributeurs
 Toute contribution est la bienvenue
+
+Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour les tests et les pull requests.
+Les signalements sensibles sont décrits dans [SECURITY.md](SECURITY.md).
 
 # Documentation du code
 https://zartek-creole.github.io/TCL-Youtube-Link/

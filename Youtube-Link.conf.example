@@ -1,0 +1,24 @@
+# Configuration exemple de TCL-Youtube-Link v3.
+# Copier vers Youtube-Link.conf, puis remplacer la clé par une clé dédiée.
+# Ne jamais versionner Youtube-Link.conf.
+
+array set ::YouTubeLink::Config {
+    API(Key)                 "<YOUR_API_KEY>"
+    API(Timeout)             10
+    API(Max_Resultats)       5
+    CMDIRC(Public)           "!yt !youtube"
+    CMDIRC(Public_Flags)     "-"
+    Annonce(Prefix)          "\002\00301,00You\00300,04Tube\003\002"
+    Annonce(Message)         "\002\00307\${MUSIC_TITLE}\002 \00305(\00314Durée:\00307 \${MUSIC_DURATION}\00305)-(\00314Nombre de vues: \00307\${MUSIC_VIEWED}\00305)-(\00314Chaine:\00307 \${MUSIC_CHANNEL}\00305)-(\00314Publiée:\00307 \${MUSIC_PUBLISH}\00305)\003"
+    Annonce(Message_Search)  "\002\00305\${ITEM_NUM}\00314)\003 \00307\${ITEM_TITLE} \002\00314-\003 \00305\${ITEM_LINK}\003"
+    Annonce(Null_Resultat)   "\002\00305Aucun Resultat trouvé.\003"
+    Annonce(Split_Char)      " \00304|\003 "
+    Annonce(Max_Links)       2
+    Annonce(Max_Bytes)       400
+    Format(Date)             "%d/%m/%Y"
+    Format(Date_locale)      "fr"
+    Channels(Allow)          "*"
+    Throttled(User)          5
+    Throttled(Channel)       5
+    Throttled(Link)          5
+}
