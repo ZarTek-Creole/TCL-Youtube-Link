@@ -35,4 +35,8 @@ test renderer-bounded-1.0 {La sortie est bornée en octets} -body {
     string bytelength $result
 } -result 10
 
+test renderer-preserves-unicode-1.0 {Le renderer conserve les caractères Unicode} -body {
+    ::YouTubeLink::renderTemplate {${MUSIC_TITLE}} [dict create MUSIC_TITLE {é 日本 🎵}] 100
+} -result {é 日本 🎵}
+
 cleanupTests

@@ -103,17 +103,18 @@ proc ::YouTubeLink::add_thousand_separators { Nombre {seprator " "} } {
     # https://boulets.eggdrop.fr/tcl/routines/tcl-toolbox-0001.html
     return [::tcl::string::trimleft [::tcl::string::reverse [regsub -all {...} [::tcl::string::reverse ${Nombre}] {&.}]] "${seprator}"]
 }
+proc ::YouTubeLink::stripControlChars {text} {
+    regsub -all {[\x00-\x1f\x7f-\x9f]} ${text} {}
+}
 proc ::YouTubeLink::DEBUG { text } {
     variable Script
     if { ${::YouTubeLink::Script(Debug)} } { ::YouTubeLink::LOG "\[${::YouTubeLink::Script(Name)}\] ${text}" }
 }
 proc ::YouTubeLink::LOG { text } {
-    regsub -all {[^\x09\x20-\x7e\x80-\xff]} ${text} {} cleanText
-    putlog ${cleanText}
+    putlog [::YouTubeLink::stripControlChars ${text}]
 }
 proc ::YouTubeLink::LOGLEVEL { level channel text } {
-    regsub -all {[^\x09\x20-\x7e\x7e\x80-\xff]} ${text} {} cleanText
-    putloglev ${level} ${channel} ${cleanText}
+    putloglev ${level} ${channel} [::YouTubeLink::stripControlChars ${text}]
 }
 # Formate une date ISO 8601 de l'API YouTube sans laisser une erreur Tcl
 # interrompre une annonce IRC. Une date inconnue ou invalide devient N/A.
@@ -252,7 +253,7 @@ proc ::YouTubeLink::renderTemplate {template values maxBytes} {
     foreach token {MUSIC_TITLE MUSIC_CHANNEL MUSIC_DURATION MUSIC_PUBLISH MUSIC_VIEWED ITEM_NUM ITEM_TITLE ITEM_LINK} {
         set value ""
         if {[dict exists ${values} ${token}]} { set value [dict get ${values} ${token}] }
-        regsub -all {[^\x09\x20-\x7e\x80-\xff]} ${value} {} value
+        set value [::YouTubeLink::stripControlChars ${value}]
         set rendered [string map [list "\${${token}}" ${value}] ${rendered}]
     }
     while {[string bytelength ${rendered}] > ${maxBytes} && [string length ${rendered}] > 0} {
