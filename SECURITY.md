@@ -17,3 +17,5 @@ Le fichier réel est ignoré par Git. Utilisez exclusivement des valeurs factice
 ## Limites
 
 Le script utilise uniquement l’API YouTube Data v3 pour rechercher et afficher des métadonnées. Il ne télécharge pas de contenu et ne fournit pas d’extraction audio.
+
+Les connexions HTTPS ne forcent pas TLS 1.0 : le package Tcl `tls` négocie la version moderne disponible avec le serveur distant.

@@ -4,6 +4,7 @@
 
 - Correction du formatage des dates et durées YouTube.
 - Client HTTP/API défensif avec nettoyage garanti des tokens.
+- Connexions HTTPS sans forçage de TLS 1.0, pour permettre la négociation TLS moderne.
 - Configuration externe obligatoire et clé API absente du code.
 - Modèle vidéo défensif pour les réponses API partielles.
 - Nettoyage réel des bindings lors de l’unload.

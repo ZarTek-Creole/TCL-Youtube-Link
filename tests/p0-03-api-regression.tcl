@@ -20,6 +20,7 @@ namespace eval ::testSupport {
     variable httpMode success
     variable cleanedTokens {}
     variable unregisterCount 0
+    variable registerCommand {}
 }
 
 namespace eval ::tls {
@@ -41,7 +42,7 @@ namespace eval ::http {
         return {}
     }
 
-    proc register {scheme port command} { return {} }
+    proc register {scheme port command} { set ::testSupport::registerCommand $command; return {} }
     proc unregister {scheme} { incr ::testSupport::unregisterCount }
     proc geturl {url args} {
         if {$::testSupport::httpMode eq "transport"} {
@@ -89,6 +90,7 @@ source [file normalize [file join [file dirname [info script]] .. Youtube-Link.t
 proc ::testSupport::reset {} {
     set ::testSupport::cleanedTokens {}
     set ::testSupport::unregisterCount 0
+    set ::testSupport::registerCommand {}
     set ::testSupport::httpMode success
     ::http::config -urlencoding iso8859-1 -useragent original-agent
 }
@@ -104,6 +106,15 @@ test p0-03-api-success-1.0 {
         $::testSupport::cleanedTokens $::testSupport::unregisterCount \
         $restored(-urlencoding) $restored(-useragent)
 } -result {ok token-1 1 iso8859-1 original-agent}
+
+test p0-03-api-modern-tls-default-1.0 {
+    Le callback HTTPS ne force pas TLS 1.0 et laisse la négociation moderne au package tls.
+} -setup {
+    ::testSupport::reset
+} -body {
+    ::YouTubeLink::API:GetInfo https://example.invalid/api
+    set ::testSupport::registerCommand
+} -result {::tls::socket}
 
 test p0-03-api-transport-error-cleanup-1.0 {
     Une erreur de transport est normalisée et ne laisse pas de token.

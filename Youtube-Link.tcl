@@ -405,7 +405,8 @@ proc ::YouTubeLink::API:GetInfo { URL_Link } {
     set registered 0
     set result {}
     set operationStatus [catch {
-        ::http::register https 443 [list ::tls::socket -tls1 1]
+        # Ne pas forcer TLS 1.0 : tls négocie la version moderne disponible.
+        ::http::register https 443 [list ::tls::socket]
         set registered 1
         ::http::config -urlencoding utf-8 -useragent ${::YouTubeLink::API(UserAgent)}
         if { [catch {
